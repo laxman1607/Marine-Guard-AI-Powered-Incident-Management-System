@@ -1,0 +1,15 @@
+# Training Requirements (for local model development only)
+# Install with: pip install -r requirements-training.txt
+
+# All production dependencies
+-r requirements.txt
+
+# Heavy ML training libraries (only needed for model training/EDA)
+pandas==2.2.2
+scikit-learn==1.5.1
+matplotlib==3.8.0
+seaborn==0.13.0
+jupyter==1.0.0
+
+# Additional analysis tools
+plotly==5.17.0

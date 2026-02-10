@@ -1,0 +1,48 @@
+# Ignore all test files
+test_*.py
+tests/
+test_files/
+test_output/
+eda.ipynb
+*.ipynb
+
+# Temporary files
+tmp*
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Ignore smaller YOLOv8 models (we only need YOLOv8x)
+yolov8n.pt
+yolov8s.pt
+yolov8m.pt
+yolov8l.pt
+# Note: don't ignore yolov8x.pt - we need it!
+
+# Documentation files not needed for runtime
+*.md
+*.txt
+!requirements.txt
+
+# Debug scripts
+debug_*.py
+create_test_*.py
+generate_*.py
+list_*.py
+train_*.py
+
+# Git files
+.git/
+.gitattributes
+.gitignore
+
+# Environment and IDE files
+.env
+.vscode/
+.idea/
+
+# Only needed for development
+requirements-*.txt
+!requirements.txt
+Dockerfile.simple
