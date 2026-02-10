@@ -1,0 +1,252 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Marine Pollution Detection Platform Design System */
+
+@layer base {
+  :root {
+    /* Ocean-inspired color palette */
+    --background: 210 20% 98%;
+    --foreground: 210 15% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 15% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 15% 12%;
+
+    /* Primary ocean blue */
+    --primary: 205 87% 21%;
+    --primary-foreground: 210 20% 98%;
+    --primary-light: 205 60% 45%;
+    --primary-glow: 205 75% 60%;
+
+    /* Marine secondary colors */
+    --secondary: 195 23% 84%;
+    --secondary-foreground: 210 15% 12%;
+
+    --muted: 195 16% 92%;
+    --muted-foreground: 210 10% 40%;
+
+    --accent: 162 73% 45%;
+    --accent-foreground: 210 20% 98%;
+    --accent-light: 162 60% 65%;
+
+    /* Alert colors for pollution detection */
+    --warning: 25 95% 53%;
+    --warning-foreground: 210 20% 98%;
+    --danger: 0 84% 60%;
+    --danger-foreground: 210 20% 98%;
+    --success: 142 76% 36%;
+    --success-foreground: 210 20% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 20% 98%;
+
+    --border: 195 16% 88%;
+    --input: 195 16% 88%;
+    --ring: 205 87% 21%;
+
+    --radius: 0.75rem;
+
+    /* Ocean gradients */
+    --gradient-ocean: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-light)));
+    --gradient-marine: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-light)));
+    --gradient-depth: linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted)));
+    --gradient-alert: linear-gradient(135deg, hsl(var(--warning)), hsl(var(--danger)));
+
+    /* Shadows with ocean theme */
+    --shadow-ocean: 0 10px 30px -10px hsl(var(--primary) / 0.3);
+    --shadow-marine: 0 4px 20px -4px hsl(var(--accent) / 0.25);
+    --shadow-depth: 0 20px 40px -15px hsl(var(--primary) / 0.2);
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Dark ocean theme */
+    --background: 210 30% 8%;
+    --foreground: 210 20% 95%;
+
+    --card: 210 25% 12%;
+    --card-foreground: 210 20% 95%;
+
+    --popover: 210 25% 12%;
+    --popover-foreground: 210 20% 95%;
+
+    --primary: 205 75% 60%;
+    --primary-foreground: 210 30% 8%;
+    --primary-light: 205 60% 45%;
+    --primary-glow: 205 75% 70%;
+
+    --secondary: 210 20% 20%;
+    --secondary-foreground: 210 20% 95%;
+
+    --muted: 210 15% 18%;
+    --muted-foreground: 210 10% 60%;
+
+    --accent: 162 60% 50%;
+    --accent-foreground: 210 30% 8%;
+    --accent-light: 162 50% 65%;
+
+    --warning: 25 95% 53%;
+    --warning-foreground: 210 20% 98%;
+    --danger: 0 84% 60%;
+    --danger-foreground: 210 20% 98%;
+    --success: 142 76% 36%;
+    --success-foreground: 210 20% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 20% 98%;
+
+    --border: 210 15% 25%;
+    --input: 210 15% 25%;
+    --ring: 205 75% 60%;
+
+    /* Dark mode gradients */
+    --gradient-ocean: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-light)));
+    --gradient-marine: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-light)));
+    --gradient-depth: linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted)));
+
+    --sidebar-background: 210 30% 10%;
+    --sidebar-foreground: 210 20% 90%;
+    --sidebar-primary: 205 75% 60%;
+    --sidebar-primary-foreground: 210 30% 8%;
+    --sidebar-accent: 210 20% 20%;
+    --sidebar-accent-foreground: 210 20% 90%;
+    --sidebar-border: 210 15% 25%;
+    --sidebar-ring: 205 75% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  /* Ocean-themed gradient backgrounds */
+  .bg-gradient-ocean {
+    background: var(--gradient-ocean);
+  }
+  
+  .bg-gradient-marine {
+    background: var(--gradient-marine);
+  }
+  
+  .bg-gradient-depth {
+    background: var(--gradient-depth);
+  }
+  
+  .bg-gradient-alert {
+    background: var(--gradient-alert);
+  }
+
+  /* Ocean-themed shadows */
+  .shadow-ocean {
+    box-shadow: var(--shadow-ocean);
+  }
+  
+  .shadow-marine {
+    box-shadow: var(--shadow-marine);
+  }
+  
+  .shadow-depth {
+    box-shadow: var(--shadow-depth);
+  }
+
+  /* Ocean-themed text colors */
+  .text-ocean-primary {
+    color: hsl(var(--primary));
+  }
+  
+  .text-ocean-light {
+    color: hsl(var(--primary-light));
+  }
+
+  /* Alert text colors */
+  .text-danger {
+    color: hsl(var(--danger));
+  }
+  
+  .text-warning {
+    color: hsl(var(--warning));
+  }
+  
+  .text-success {
+    color: hsl(var(--success));
+  }
+
+  /* Alert background colors */
+  .bg-danger {
+    background-color: hsl(var(--danger));
+  }
+  
+  .bg-warning {
+    background-color: hsl(var(--warning));
+  }
+  
+  .bg-success {
+    background-color: hsl(var(--success));
+  }
+
+  /* Alert text foreground colors */
+  .text-danger-foreground {
+    color: hsl(var(--danger-foreground));
+  }
+  
+  .text-warning-foreground {
+    color: hsl(var(--warning-foreground));
+  }
+  
+  .text-success-foreground {
+    color: hsl(var(--success-foreground));
+  }
+
+  /* Ocean light background for sections */
+  .bg-ocean-light {
+    background-color: hsl(var(--primary-light) / 0.1);
+  }
+
+  /* Line clamp utility for text truncation */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

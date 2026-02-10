@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List Gemini Models</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .model-card {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .model-name {
+            font-weight: bold;
+            font-size: 18px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .model-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .info-item {
+            background: white;
+            padding: 8px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .supported-methods {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            border-radius: 3px;
+        }
+        .method-tag {
+            display: inline-block;
+            background: #0066cc;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            margin: 2px;
+        }
+        .recommended {
+            border: 3px solid #28a745;
+            background: #d4edda;
+        }
+        .badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 List Available Gemini Models</h1>
+        
+        <div class="input-group">
+            <label for="apiKey">Gemini API Key:</label>
+            <input 
+                type="password" 
+                id="apiKey" 
+                placeholder="AIzaSy..." 
+                autocomplete="off"
+            />
+        </div>
+
+        <button id="listBtn" onclick="listModels()">
+            🔍 List Available Models
+        </button>
+
+        <div id="loading" class="loading" style="display: none; margin-top: 20px;">
+            ⏳ Fetching available models... Please wait...
+        </div>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function listModels() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const listBtn = document.getElementById('listBtn');
+
+            if (!apiKey) {
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<strong>❌ Error:</strong> Please enter your Gemini API key';
+                return;
+            }
+
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            listBtn.disabled = true;
+
+            try {
+                // Try different API versions
+                const apiVersions = [
+                    'v1',
+                    'v1beta'
+                ];
+
+                let modelsData = null;
+                let successVersion = null;
+
+                for (const version of apiVersions) {
+                    try {
+                        console.log(`Trying API version: ${version}`);
+                        const API_URL = `https://generativelanguage.googleapis.com/${version}/models?key=${apiKey}`;
+                        
+                        const response = await fetch(API_URL);
+                        const data = await response.json();
+
+                        if (response.ok && data.models) {
+                            modelsData = data;
+                            successVersion = version;
+                            break;
+                        }
+                    } catch (err) {
+                        console.log(`Version ${version} failed:`, err);
+                    }
+                }
+
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+
+                if (!modelsData) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = '<strong>❌ Failed to fetch models</strong><p>Could not retrieve model list from any API version.</p>';
+                    return;
+                }
+
+                resultDiv.className = 'result success';
+                
+                // Filter models that support generateContent
+                const generateContentModels = modelsData.models.filter(model => 
+                    model.supportedGenerationMethods && 
+                    model.supportedGenerationMethods.includes('generateContent')
+                );
+
+                // Find recommended models
+                const recommendedModels = [
+                    'gemini-pro',
+                    'gemini-1.5-pro',
+                    'gemini-1.5-flash',
+                    'gemini-1.0-pro'
+                ];
+
+                let html = `
+                    <h2 style="margin-top: 0;">✅ Found ${modelsData.models.length} Models (API ${successVersion})</h2>
+                    <p><strong>${generateContentModels.length} models</strong> support <code>generateContent</code> method</p>
+                `;
+
+                if (generateContentModels.length === 0) {
+                    html += '<div style="background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 15px 0;">No models found that support generateContent. This might indicate an API key issue.</div>';
+                } else {
+                    html += '<h3>Models Supporting generateContent:</h3>';
+                    
+                    generateContentModels.forEach(model => {
+                        const modelShortName = model.name.replace('models/', '');
+                        const isRecommended = recommendedModels.some(rec => modelShortName.includes(rec));
+                        
+                        html += `
+                            <div class="model-card ${isRecommended ? 'recommended' : ''}">
+                                <div class="model-name">
+                                    ${modelShortName}
+                                    ${isRecommended ? '<span class="badge">RECOMMENDED</span>' : ''}
+                                </div>
+                                <div><strong>Display Name:</strong> ${model.displayName || 'N/A'}</div>
+                                <div><strong>Description:</strong> ${model.description || 'No description available'}</div>
+                                
+                                <div class="model-info">
+                                    <div class="info-item">
+                                        <div class="info-label">Input Token Limit:</div>
+                                        ${model.inputTokenLimit?.toLocaleString() || 'N/A'}
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">Output Token Limit:</div>
+                                        ${model.outputTokenLimit?.toLocaleString() || 'N/A'}
+                                    </div>
+                                </div>
+
+                                <div class="supported-methods">
+                                    <strong>Supported Methods:</strong><br>
+                                    ${model.supportedGenerationMethods.map(method => 
+                                        `<span class="method-tag">${method}</span>`
+                                    ).join('')}
+                                </div>
+
+                                ${isRecommended ? `
+                                <div style="margin-top: 10px; padding: 10px; background: #d1ecf1; border-left: 4px solid #17a2b8; border-radius: 3px;">
+                                    <strong>💡 Use this endpoint:</strong><br>
+                                    <code style="background: white; padding: 5px; display: block; margin-top: 5px; border-radius: 3px; font-size: 11px; word-break: break-all;">
+                                    https://generativelanguage.googleapis.com/${successVersion}/models/${modelShortName}:generateContent?key=YOUR_API_KEY
+                                    </code>
+                                </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+
+                    // Add code snippet
+                    const firstRecommended = generateContentModels.find(model => 
+                        recommendedModels.some(rec => model.name.includes(rec))
+                    );
+
+                    if (firstRecommended) {
+                        const modelName = firstRecommended.name.replace('models/', '');
+                        html += `
+                            <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-left: 4px solid #0066cc; border-radius: 5px;">
+                                <h3 style="margin-top: 0;">🚀 Quick Start Code:</h3>
+                                <p>Copy this code to use in your PolicyAnalyzer.tsx:</p>
+                                <pre>const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
+const GEMINI_API_URL = \`https://generativelanguage.googleapis.com/${successVersion}/models/${modelName}:generateContent?key=\${GEMINI_API_KEY}\`;</pre>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Raw data
+                html += `
+                    <details style="margin-top: 20px;">
+                        <summary style="cursor: pointer; font-weight: bold; padding: 10px; background: #f8f9fa; border-radius: 5px;">View Raw API Response</summary>
+                        <pre>${JSON.stringify(modelsData, null, 2)}</pre>
+                    </details>
+                `;
+
+                resultDiv.innerHTML = html;
+
+            } catch (error) {
+                console.error('Error:', error);
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <strong>❌ Error</strong>
+                    <p>${error.message}</p>
+                `;
+            } finally {
+                listBtn.disabled = false;
+            }
+        }
+
+        document.getElementById('apiKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') listModels();
+        });
+    </script>
+</body>
+</html>

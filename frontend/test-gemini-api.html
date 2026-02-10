@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Gemini API Key Tester</h1>
+        
+        <div class="info">
+            <strong>Instructions:</strong>
+            <ol style="margin: 10px 0 0 0; padding-left: 20px;">
+                <li>Get your API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                <li>Paste your API key below</li>
+                <li>Enter a test prompt</li>
+                <li>Click "Test API Key"</li>
+            </ol>
+        </div>
+
+        <div class="input-group">
+            <label for="apiKey">Gemini API Key:</label>
+            <input 
+                type="password" 
+                id="apiKey" 
+                placeholder="AIzaSy..." 
+                autocomplete="off"
+            />
+            <small style="color: #666; display: block; margin-top: 5px;">
+                Your key is only used for testing and is not saved anywhere
+            </small>
+        </div>
+
+        <div class="input-group">
+            <label for="prompt">Test Prompt:</label>
+            <textarea 
+                id="prompt" 
+                placeholder="Enter a test prompt (e.g., 'Explain marine pollution in one sentence')"
+            >Analyze this marine pollution scenario: A ship discharged plastic waste near a coral reef. What policies apply?</textarea>
+        </div>
+
+        <button id="testBtn" onclick="testGeminiAPI()">
+            🚀 Test API Key
+        </button>
+
+        <div id="loading" class="loading" style="display: none; margin-top: 20px;">
+            ⏳ Testing API key... Please wait...
+        </div>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        async function testGeminiAPI() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const prompt = document.getElementById('prompt').value.trim();
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const testBtn = document.getElementById('testBtn');
+
+            // Validation
+            if (!apiKey) {
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<strong>❌ Error:</strong> Please enter your Gemini API key';
+                return;
+            }
+
+            if (!prompt) {
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '<strong>❌ Error:</strong> Please enter a test prompt';
+                return;
+            }
+
+            // Show loading
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+            testBtn.disabled = true;
+
+            try {
+                console.log('Testing API key:', apiKey.substring(0, 10) + '...');
+                
+                const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`;
+                
+                const requestBody = {
+                    contents: [{
+                        parts: [{
+                            text: prompt
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        topK: 40,
+                        topP: 0.95,
+                        maxOutputTokens: 1024,
+                    }
+                };
+
+                console.log('Request body:', requestBody);
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                console.log('Response status:', response.status);
+
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+
+                if (!response.ok) {
+                    // Error response
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>❌ API Test Failed</strong>
+                        <p><strong>Status:</strong> ${response.status} ${response.statusText}</p>
+                        <p><strong>Error Message:</strong> ${data.error?.message || 'Unknown error'}</p>
+                        <details style="margin-top: 10px;">
+                            <summary style="cursor: pointer; font-weight: bold;">View Full Error Response</summary>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </details>
+                        <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107;">
+                            <strong>💡 Troubleshooting:</strong>
+                            <ul style="margin: 5px 0 0 20px; padding: 0;">
+                                <li>Check if your API key is correct</li>
+                                <li>Ensure the API key has no extra spaces</li>
+                                <li>Verify the API key is enabled in Google AI Studio</li>
+                                <li>Check if you have API quota remaining</li>
+                            </ul>
+                        </div>
+                    `;
+                } else if (data.candidates && data.candidates.length > 0) {
+                    // Success response
+                    const generatedText = data.candidates[0].content.parts[0].text;
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ API Test Successful!</strong>
+                        <p style="margin: 10px 0;">Your API key is working correctly.</p>
+                        <p><strong>Generated Response:</strong></p>
+                        <pre>${generatedText}</pre>
+                        <div style="margin-top: 15px; padding: 10px; background: #d1ecf1; border-left: 4px solid #17a2b8;">
+                            <strong>📋 Next Steps:</strong>
+                            <ol style="margin: 5px 0 0 20px; padding: 0;">
+                                <li>Copy your API key</li>
+                                <li>Create a file: <code>frontend/.env</code></li>
+                                <li>Add this line: <code>VITE_GEMINI_API_KEY=${apiKey.substring(0, 10)}...</code></li>
+                                <li>Restart your development server</li>
+                                <li>The PolicyAnalyzer will now use your API key</li>
+                            </ol>
+                        </div>
+                    `;
+                } else {
+                    // Unexpected response
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <strong>⚠️ Unexpected Response</strong>
+                        <p>The API responded but didn't return expected data.</p>
+                        <details>
+                            <summary style="cursor: pointer; font-weight: bold;">View Response</summary>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </details>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Test error:', error);
+                loadingDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <strong>❌ Network Error</strong>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107;">
+                        <strong>💡 Possible Causes:</strong>
+                        <ul style="margin: 5px 0 0 20px; padding: 0;">
+                            <li>Check your internet connection</li>
+                            <li>Firewall might be blocking the request</li>
+                            <li>CORS issues (try from a local server)</li>
+                        </ul>
+                    </div>
+                `;
+            } finally {
+                testBtn.disabled = false;
+            }
+        }
+
+        // Allow Enter key to trigger test
+        document.getElementById('apiKey').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') testGeminiAPI();
+        });
+        document.getElementById('prompt').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) testGeminiAPI();
+        });
+    </script>
+</body>
+</html>
